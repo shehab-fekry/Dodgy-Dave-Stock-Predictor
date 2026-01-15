@@ -3,6 +3,8 @@ import './App.css';
 import { useRef, useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import Markdown from 'react-markdown';
+import { pastDaysDates } from './utils/dates';
+
 
 function App() {
   const ref = useRef<HTMLInputElement>(null);
@@ -24,8 +26,10 @@ function App() {
   const fetchPolygonStocksData = async () => {
     setReport(null);
     setLoadingStage('loading');
+
+    const [from , to] = pastDaysDates(3);
     const response = await Promise.all(tickers.map(async (ticker) => {
-      const res = await fetch(`https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/2024-06-20/2024-06-23?adjusted=true&sort=asc&limit=3&apiKey=${process.env.REACT_APP_POLYGON_API_KEY}`);
+      const res = await fetch(`https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/${from}/${to}?adjusted=true&sort=asc&limit=3&apiKey=${process.env.REACT_APP_POLYGON_API_KEY}`);
       const data = await res.text();
       return data;
     }));
